@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temp Mail — অস্থায়ী ইমেইল</title>
+<meta name="description" content="ফ্রি অস্থায়ী ইমেইল ঠিকানা, সাইনআপ ছাড়াই ইনবক্স">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>📧 Temp Mail</h1>
+  <button id="themeBtn" title="ডার্ক/লাইট">🌙</button>
+</header>
+<main>
+  <section class="card">
+    <p class="label">তোমার অস্থায়ী ইমেইল ঠিকানা</p>
+    <div class="addr-row">
+      <input id="address" readonly value="তৈরি হচ্ছে...">
+      <button id="copyBtn">কপি</button>
+    </div>
+    <div class="btn-row">
+      <button id="newBtn">🔄 নতুন ঠিকানা</button>
+      <button id="refreshBtn">↻ ইনবক্স রিফ্রেশ</button>
+      <button id="deleteAccountBtn" class="danger">🗑 অ্যাকাউন্ট মুছো</button>
+    </div>
+    <div class="custom-row">
+      <input id="customUser" placeholder="নিজের পছন্দের নাম (ঐচ্ছিক)" maxlength="30">
+      <span id="domainLabel">@...</span>
+      <button id="customBtn">এই নামে বানাও</button>
+    </div>
+    <p id="status" class="status"></p>
+    <p class="note">⏳ এই ঠিকানায় আসা মেইল প্রায় ৭ দিন থাকে, তারপর নিজে নিজে মুছে যায়। গুরুত্বপূর্ণ অ্যাকাউন্টে এই ইমেইল ব্যবহার করো না। ইনবক্স প্রতি ১০ সেকেন্ডে নিজে নিজে রিফ্রেশ হয়।</p>
+  </section>
+
+  <section class="card">
+    <h2>ইনবক্স <span id="count"></span></h2>
+    <div id="inbox"><p class="empty">মেইল আসার অপেক্ষায়...</p></div>
+  </section>
+
+  <section class="card hidden" id="viewer">
+    <button id="backBtn">← ইনবক্সে ফিরো</button>
+    <h2 id="msgSubject"></h2>
+    <p id="msgMeta" class="meta"></p>
+    <div class="btn-row">
+      <button id="toggleHtmlBtn">HTML দেখো</button>
+      <button id="deleteMsgBtn" class="danger">মেইল মুছো</button>
+    </div>
+    <pre id="msgText"></pre>
+    <iframe id="msgHtml" class="hidden" sandbox="" title="মেইলের HTML"></iframe>
+  </section>
+</main>
+<footer>mail.tm ফ্রি API দিয়ে চলে, কোনো সাইনআপ লাগে না</footer>
+<script src="app.js"></script>
+</body>
+</html>

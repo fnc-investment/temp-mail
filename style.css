@@ -1,0 +1,32 @@
+:root{--bg:#f4f6fb;--card:#fff;--text:#17203a;--muted:#667;--accent:#2563eb;--border:#dde3f0}
+body.dark{--bg:#0f1420;--card:#1a2133;--text:#e8ecf6;--muted:#9aa6c2;--accent:#4f83f1;--border:#2c3752}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;max-width:820px;margin:auto}
+h1{font-size:24px;margin:0}
+main{max-width:820px;margin:auto;padding:0 14px 30px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.label{color:var(--muted);margin:0 0 8px}
+.addr-row{display:flex;gap:8px}
+.addr-row input{flex:1;font-size:17px;font-weight:600;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);min-width:0}
+button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button.danger{background:#dc2626}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.custom-row{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.custom-row input{flex:1;min-width:160px;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.status{min-height:22px;color:var(--accent)}
+.note{color:var(--muted);font-size:14px;line-height:1.6}
+.msg{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer}
+.msg:hover{border-color:var(--accent)}
+.msg .from{font-weight:600}
+.msg .subj{margin:4px 0}
+.msg .intro{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg.unseen{border-left:4px solid var(--accent)}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+.hidden{display:none!important}
+.meta{color:var(--muted)}
+pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;line-height:1.7}
+iframe{width:100%;height:480px;border:1px solid var(--border);border-radius:10px;background:#fff}
+footer{text-align:center;color:var(--muted);padding:18px;font-size:14px}
+@media(max-width:560px){.addr-row{flex-direction:column}button{flex:1}}
