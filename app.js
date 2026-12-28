@@ -2,7 +2,7 @@
 // while WORKER_URL is not set yet. After deploying the Worker (SETUP_BN.md),
 // paste its URL below, e.g. "https://tempmailbd.<account>.workers.dev".
 const WORKER_URL = "https://tempmailbd-inbox.golpobuzzbd24.workers.dev";
-const OWN_DOMAIN = "tempmailbd.privatedns.org";
+const OWN_DOMAIN = "tempmailbd.work.gd";
 const MAILTM_API = "https://api.mail.tm";
 
 const $ = id => document.getElementById(id);
