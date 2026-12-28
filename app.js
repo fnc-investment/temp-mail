@@ -3,6 +3,9 @@
 // paste its URL below, e.g. "https://tempmailbd.<account>.workers.dev".
 const WORKER_URL = "https://tempmailbd-inbox.golpobuzzbd24.workers.dev";
 const OWN_DOMAIN = "tempmailbd.2bd.net";
+// Domains verified working (MX/TXT saved + test mail arrived). The
+// Worker /api/domains list is the live source; this is the fallback.
+let OWN_DOMAINS = [OWN_DOMAIN];
 const MAILTM_API = "https://api.mail.tm";
 
 const $ = id => document.getElementById(id);
@@ -27,15 +30,44 @@ async function workerApi(path, opts = {}) {
   let res;
   try { res = await fetch(WORKER_URL + path, opts); }
   catch (e) { throw new Error("নেটওয়ার্ক সমস্যা, ইন্টারনেট সংযোগ দেখো"); }
+  if (res.status === 409) throw new Error("এই নামটা আগেই নেওয়া হয়েছে, অন্য নাম দাও");
   if (!res.ok) throw new Error("সমস্যা হয়েছে (" + res.status + ")");
   return res.json();
 }
 
-function setOwnAddress(username) {
-  address = (username || ("user" + rand(10))) + "@" + OWN_DOMAIN;
+function selectedDomain() {
+  const sel = $("domainSelect");
+  return (sel && OWN_DOMAINS.includes(sel.value)) ? sel.value : OWN_DOMAIN;
+}
+
+function showDomainOptions() {
+  const sel = $("domainSelect");
+  if (!sel) return;
+  sel.innerHTML = "";
+  OWN_DOMAINS.forEach(d => {
+    const o = document.createElement("option");
+    o.value = d; o.textContent = "@" + d;
+    sel.appendChild(o);
+  });
+  sel.value = selectedDomain();
+  $("domainLabel").textContent = "@" + sel.value;
+}
+
+// Addresses are claimed on the server and never generated again:
+// random ones are retried server-side until unique, custom names
+// that were already claimed are rejected.
+async function setOwnAddress(username) {
+  status("ঠিকানা তৈরি হচ্ছে...");
+  const j = await workerApi("/api/claim", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: username || undefined, domain: selectedDomain() }),
+  });
+  address = j.address;
   localStorage.setItem("tm_address", address);
   $("address").value = address;
-  $("domainLabel").textContent = "@" + OWN_DOMAIN;
+  $("domainLabel").textContent = "@" + j.domain;
+  const sel = $("domainSelect"); if (sel) sel.value = j.domain;
   status("ঠিকানা তৈরি ✅ এই ঠিকানায় মেইল পাঠালে ইনবক্সে আসবে");
 }
 
@@ -159,7 +191,7 @@ $("copyBtn").onclick = async () => {
 $("refreshBtn").onclick = loadInbox;
 $("newBtn").onclick = async () => {
   try {
-    if (mode === "own") setOwnAddress();
+    if (mode === "own") await setOwnAddress();
     else await mailtmCreate();
     $("viewer").classList.add("hidden");
     loadInbox();
@@ -169,7 +201,7 @@ $("customBtn").onclick = async () => {
   const u = $("customUser").value.trim().toLowerCase();
   if (!/^[a-z0-9._-]{3,30}$/.test(u)) { status("নামে শুধু ইংরেজি অক্ষর, সংখ্যা, ডট, হাইফেন চলবে, কমপক্ষে ৩ অক্ষর"); return; }
   try {
-    if (mode === "own") setOwnAddress(u);
+    if (mode === "own") await setOwnAddress(u);
     else await mailtmCreate(u);
     loadInbox();
   } catch (e) { status("এই নামে বানানো যায়নি: " + e.message); }
@@ -187,7 +219,7 @@ $("deleteAccountBtn").onclick = async () => {
   localStorage.removeItem("tm_account");
   address = null; mailtm = null; token = null;
   try {
-    if (mode === "own") setOwnAddress();
+    if (mode === "own") await setOwnAddress();
     else await mailtmCreate();
     loadInbox();
   } catch (e) { status(e.message); }
@@ -196,12 +228,25 @@ $("deleteAccountBtn").onclick = async () => {
 (async function init() {
   try {
     if (mode === "own") {
-      if (address && address.endsWith("@" + OWN_DOMAIN)) {
+      try {
+        const j = await workerApi("/api/domains");
+        if (Array.isArray(j.domains) && j.domains.length) OWN_DOMAINS = j.domains;
+      } catch (e) {}
+      showDomainOptions();
+      const storedDomain = address ? address.split("@")[1] : null;
+      if (address && OWN_DOMAINS.includes(storedDomain)) {
         $("address").value = address;
-        $("domainLabel").textContent = "@" + OWN_DOMAIN;
+        $("domainLabel").textContent = "@" + storedDomain;
+        const sel = $("domainSelect"); if (sel) sel.value = storedDomain;
         status("আগের ঠিকানাটাই ফিরিয়ে আনা হয়েছে");
+        // Register pre-registry addresses so they are never reissued.
+        workerApi("/api/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: address.split("@")[0], domain: storedDomain }),
+        }).catch(() => {});
       } else {
-        setOwnAddress();
+        await setOwnAddress();
       }
     } else if (mailtm && mailtm.address && mailtm.password) {
       try { await mailtmLogin(); status("আগের ঠিকানাটাই ফিরিয়ে আনা হয়েছে"); }

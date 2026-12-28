@@ -26,7 +26,8 @@
     </div>
     <div class="custom-row">
       <input id="customUser" placeholder="নিজের পছন্দের নাম (ঐচ্ছিক)" maxlength="30">
-      <span id="domainLabel">@...</span>
+      <select id="domainSelect" aria-label="ডোমেইন বাছো"></select>
+      <span id="domainLabel" hidden>@...</span>
       <button id="customBtn">এই নামে বানাও</button>
     </div>
     <p id="status" class="status"></p>
@@ -50,7 +51,7 @@
     <iframe id="msgHtml" class="hidden" sandbox="" title="মেইলের HTML"></iframe>
   </section>
 </main>
-<footer>নিজের ডোমেইন tempmailbd.2bd.net, কোনো সাইনআপ লাগে না</footer>
+<footer>নিজের ডোমেইনে অস্থায়ী মেইল, কোনো সাইনআপ লাগে না। একবার তৈরি ঠিকানা আর কখনো তৈরি হবে না।</footer>
 <script src="app.js"></script>
 </body>
 </html>
